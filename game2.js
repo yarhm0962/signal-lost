@@ -908,7 +908,6 @@ function render(){
     if(type===3&&lvl<1) lvl=1;
     const ti=type===7?6:type===8?(GAME.powered?8:7):type-1;
     const sh=SH[ti];
-    if(x===(IW>>1)) window._wdbg={type:type,lvl:lvl,perp:Math.round(perp*10)/10,beam:beamBase,cone:Math.round(coneF[x]*100)/100};
     const y0=Math.max(0,Math.ceil(wt)), y1=Math.min(IH-1,(wt+lineH)|0);
     const step=TS/lineH;
     let texPos=(y0-wt)*step;
@@ -990,7 +989,6 @@ function render(){
     }
   }
   hctx.putImageData(img,0,0);
-  { let s2=0,n2=0; for(let i=0;i<F32.length;i+=131){ const c=F32[i]; s2+=(c&255)+((c>>8)&255)+((c>>16)&255); n2++; } window._avgL=(s2/(n2*3))|0; }
 }
 const wallTopF=new Float32Array(320), wallBotF=new Float32Array(320);
 /* ============================== UI ============================== */
@@ -1238,15 +1236,7 @@ function loop(ts){
     else if(fpsEma>52){ highT+=2.5; if(highT>7&&resIdx>0){ setRes(resIdx-1); highT=0; } }
     else highT=0;
   }
-  if(fpsDbg&&!window._diag&&GAME.state==='play'&&GAME.runT>2){
-    try{
-      const r=cv.getBoundingClientRect(), stt=getComputedStyle(cv);
-      const el=document.elementFromPoint(innerWidth/2,innerHeight/2);
-      const dd=hctx.getImageData((IW/2)|0,4,1,1).data;
-      window._diag={r:[r.x|0,r.y|0,r.width|0,r.height|0].join(','),op:stt.opacity,disp:stt.display,vis:stt.visibility,z:stt.zIndex,top:(el&&el.id)||(el&&el.tagName)||'?',px:dd[0]+'.'+dd[1]+'.'+dd[2],cvw:cv.width,cvh:cv.height};
-    }catch(e){ window._diag={err:String(e).slice(0,60)}; }
-  }
-  if(fpsDbg&&((GAME.t*2)|0)!==loop._lt){ loop._lt=(GAME.t*2)|0; document.title='SL '+fpsEma.toFixed(0)+'fps L'+(window._avgL||0)+' w'+JSON.stringify(window._wdbg||{})+' d'+JSON.stringify(window._diag||{}); }
+  if(fpsDbg&&((GAME.t*2)|0)!==loop._lt){ loop._lt=(GAME.t*2)|0; document.title='SIGNAL LOST '+fpsEma.toFixed(0)+'fps r'+resIdx; }
   const st=GAME.state;
   if(st==='play'){
     GAME.runT+=dt; GAME.introT+=dt;
