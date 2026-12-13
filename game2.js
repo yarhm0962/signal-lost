@@ -1238,7 +1238,15 @@ function loop(ts){
     else if(fpsEma>52){ highT+=2.5; if(highT>7&&resIdx>0){ setRes(resIdx-1); highT=0; } }
     else highT=0;
   }
-  if(fpsDbg&&((GAME.t*2)|0)!==loop._lt){ loop._lt=(GAME.t*2)|0; document.title='SL '+fpsEma.toFixed(0)+'fps L'+(window._avgL||0)+' w'+JSON.stringify(window._wdbg||{}); }
+  if(fpsDbg&&!window._diag&&GAME.state==='play'&&GAME.runT>2){
+    try{
+      const r=cv.getBoundingClientRect(), stt=getComputedStyle(cv);
+      const el=document.elementFromPoint(innerWidth/2,innerHeight/2);
+      const dd=hctx.getImageData((IW/2)|0,4,1,1).data;
+      window._diag={r:[r.x|0,r.y|0,r.width|0,r.height|0].join(','),op:stt.opacity,disp:stt.display,vis:stt.visibility,z:stt.zIndex,top:(el&&el.id)||(el&&el.tagName)||'?',px:dd[0]+'.'+dd[1]+'.'+dd[2],cvw:cv.width,cvh:cv.height};
+    }catch(e){ window._diag={err:String(e).slice(0,60)}; }
+  }
+  if(fpsDbg&&((GAME.t*2)|0)!==loop._lt){ loop._lt=(GAME.t*2)|0; document.title='SL '+fpsEma.toFixed(0)+'fps L'+(window._avgL||0)+' w'+JSON.stringify(window._wdbg||{})+' d'+JSON.stringify(window._diag||{}); }
   const st=GAME.state;
   if(st==='play'){
     GAME.runT+=dt; GAME.introT+=dt;
