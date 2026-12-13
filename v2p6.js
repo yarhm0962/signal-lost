@@ -45,8 +45,10 @@ function resumeGame(){ GAME.state='play'; lockPointer(); }
 function hint(m){ GAME.hintMsg=m; GAME.hintT=5; }
 /* ============================== DREAD / AUDIO DIRECTOR ============================== */
 function updateDread(dt){
-  const d=dist2(P.x,P.y,E.x,E.y);
+  let d=dist2(P.x,P.y,E.x,E.y);
+  if(!isFinite(d)){ d=99; window._badD=true; }
   GAME.prox=clamp(1-d/11,0,1);
+  window._dbg={px:P.x,py:P.y,ex:E.x,ey:E.y,d:d,prox:GAME.prox,st:E.state,li:P.lightI,bat:P.battery};
   if(E.state==='charge') GAME.prox=Math.max(GAME.prox,0.7);
   if(AC){
     const tgt=lerp(20000,520,GAME.prox*GAME.prox);
@@ -94,14 +96,14 @@ function drawHUD(){
   g.setTransform(1,0,0,1,0,0);
   g.imageSmoothingEnabled=false;
   // danger vignette
-  const vg=0.22+GAME.prox*0.6+(GAME.state==='dead'?0.8:0);
+  const vg=clamp(0.22+GAME.prox*0.6+(GAME.state==='dead'?0.8:0),0,1);
   if(!vignette){
     vignette=g.createRadialGradient(W/2,H/2,H*0.32,W/2,H/2,H*0.78);
     vignette.addColorStop(0,'rgba(0,0,0,0)'); vignette.addColorStop(1,'rgba(0,0,0,1)');
   }
   g.globalAlpha=vg; g.fillStyle=vignette; g.fillRect(0,0,W,H); g.globalAlpha=1;
   // grain
-  const ga=GAME.state==='menu'?0.13:0.05+GAME.prox*0.12+(P.light?0:0.04);
+  const ga=clamp(GAME.state==='menu'?0.13:0.05+GAME.prox*0.12+(P.light?0:0.04),0,1);
   g.globalAlpha=ga;
   g.drawImage(grainC[(GAME.t*13|0)%3],0,0,W,H);
   g.globalAlpha=1;
@@ -151,7 +153,7 @@ function drawHUD(){
   if(GAME.introT!==undefined){
     for(const it of INTRO){
       const a=GAME.introT-it[0];
-      if(a>0&&a<4.5){ g.textAlign='center'; g.globalAlpha=Math.min(1,4.5-a)*0.85; g.fillStyle='rgba(210,210,205,0.9)'; g.font=(10*u*2|0)+'px monospace'; g.fillText(it[1],W/2,H*0.32+(it[0]*14*u)); g.globalAlpha=1; g.textAlign='left'; }
+      if(a>0&&a<4.5){ g.textAlign='center'; g.globalAlpha=clamp(Math.min(1,4.5-a)*0.85,0,1); g.fillStyle='rgba(210,210,205,0.9)'; g.font=(10*u*2|0)+'px monospace'; g.fillText(it[1],W/2,H*0.32+(it[0]*14*u)); g.globalAlpha=1; g.textAlign='left'; }
     }
   }
   if(GAME.flashT>0){ g.fillStyle='rgba(255,255,255,'+(GAME.flashT*0.25)+')'; g.fillRect(0,0,W,H); }
@@ -240,7 +242,9 @@ function loop(ts){
     else if(fpsEma>52){ highT+=2.5; if(highT>7&&resIdx>0){ setRes(resIdx-1); highT=0; } }
     else highT=0;
   }
-  if(fpsDbg&&((GAME.t*2)|0)!==loop._lt){ loop._lt=(GAME.t*2)|0; document.title='SIGNAL LOST '+fpsEma.toFixed(0)+'fps r'+resIdx; }
+  if(fpsDbg&&((GAME.t*2)|0)!==loop._lt){ loop._lt=(GAME.t*2)|0;
+    const dg=window._dbg||{}; const dw=window._dbgW||{};
+    document.title='SL '+fpsEma.toFixed(0)+'fps r'+resIdx+' px'+(dg.px||0).toFixed(1)+' py'+(dg.py||0).toFixed(1)+' ex'+(dg.ex||0).toFixed(1)+' p'+(dg.prox||0).toFixed(2)+' t'+dw.type+' l'+dw.lvl+' f'+(window._rF||0)+(window._badD?'!BAD':''); }
   const st=GAME.state;
   if(st==='play'){
     GAME.runT+=dt; GAME.introT+=dt;

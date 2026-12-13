@@ -141,7 +141,7 @@ function entityUpdate(dt){
       }
     }
     E.stuckT+=dt;
-    if(Math.abs(E.x-E.lx)<0.02&&Math.abs(E.y-E.ly)<0.02){ if(E.stuckT>2){ E.path=findPath(E.x,E.y,randomCellFar(4)[0],randomCellFar(4)[1]); E.pi=0; E.stuckT=0; } }
+    if(Math.abs(E.x-E.lx)<0.02&&Math.abs(E.y-E.ly)<0.02){ if(E.stuckT>2){ const rt=randomCellFar(4); E.path=findPath(E.x,E.y,rt[0],rt[1]); E.pi=0; E.stuckT=0; } }
     else { E.stuckT=0; E.lx=E.x; E.ly=E.y; }
   } else {
     // arrived

@@ -93,6 +93,7 @@ function render(){
     }
     const perp=Math.max(0.02,side===0?sdx-ddx:sdy-ddy);
     zbuf[x]=perp;
+    if(x===(IW>>1)&&!window._dbgW){ window._dbgW={type:type,lvl:-1,perp:perp}; }
     const lineH=IH/perp;
     const wt=centerY-lineH*0.5;
     wallTopF[x]=wt; wallBotF[x]=wt+lineH;
@@ -105,6 +106,7 @@ function render(){
     let lvl=(b*16)|0; if(lvl<0)lvl=0; else if(lvl>15)lvl=15;
     if(side===1) lvl=(lvl*0.8)|0;
     if(type===3&&lvl<1) lvl=1;
+    if(window._dbgW) window._dbgW.lvl=lvl;
     const ti=type===7?6:type===8?(GAME.powered?8:7):type-1;
     const sh=SH[ti];
     const y0=Math.max(0,Math.ceil(wt)), y1=Math.min(IH-1,(wt+lineH)|0);
@@ -188,5 +190,6 @@ function render(){
     }
   }
   hctx.putImageData(img,0,0);
+  window._rF=(window._rF||0)+1;
 }
 const wallTopF=new Float32Array(320), wallBotF=new Float32Array(320);
