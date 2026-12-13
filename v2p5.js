@@ -133,7 +133,8 @@ function render(){
       continue; 
     }
     const base=amb*fg;
-    const beamK=beamBase*atten(rowDist)*fg;
+    let vc=rowDist/2.4; if(vc>1)vc=1; vc=vc*vc;
+    const beamK=beamBase*atten(rowDist)*fg*vc;
     let fx=P.x+rowDist*leftX, fy=P.y+rowDist*leftY;
     const sx=rowDist*stepBX, sy=rowDist*stepBY;
     for(let x=0;x<IW;x++,fx+=sx,fy+=sy){

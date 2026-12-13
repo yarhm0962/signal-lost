@@ -93,7 +93,7 @@ function updateDread(dt){
 function drawHUD(){
   const g=hctx2, W=hud.width, H=hud.height;
   const u=W/1280;
-  g.setTransform(1,0,0,1,0,0);
+  g.setTransform(1,0,0,1,0,Math.round(10*u));
   g.clearRect(0,0,W,H);
   g.imageSmoothingEnabled=false;
   // danger vignette

@@ -934,7 +934,8 @@ function render(){
       continue; 
     }
     const base=amb*fg;
-    const beamK=beamBase*atten(rowDist)*fg;
+    let vc=rowDist/2.4; if(vc>1)vc=1; vc=vc*vc;
+    const beamK=beamBase*atten(rowDist)*fg*vc;
     let fx=P.x+rowDist*leftX, fy=P.y+rowDist*leftY;
     const sx=rowDist*stepBX, sy=rowDist*stepBY;
     for(let x=0;x<IW;x++,fx+=sx,fy+=sy){
@@ -1086,7 +1087,7 @@ function updateDread(dt){
 function drawHUD(){
   const g=hctx2, W=hud.width, H=hud.height;
   const u=W/1280;
-  g.setTransform(1,0,0,1,0,0);
+  g.setTransform(1,0,0,1,0,Math.round(10*u));
   g.clearRect(0,0,W,H);
   g.imageSmoothingEnabled=false;
   // danger vignette
