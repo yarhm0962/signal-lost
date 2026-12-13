@@ -192,6 +192,8 @@ function render(){
     }
   }
   }
-  hctx.putImageData(img,0,0);
+  offctx.putImageData(img,0,0);
+  hctx.imageSmoothingEnabled=false;
+  hctx.drawImage(off,0,0,cv.width,cv.height);
 }
 const wallTopF=new Float32Array(320), wallBotF=new Float32Array(320);

@@ -5,15 +5,16 @@ const RES_LEVELS=[[320,180],[256,144],[208,117],[160,90]];
 const IS_TOUCH=(navigator.maxTouchPoints|0)>0;
 const SMALL_PHONE=IS_TOUCH&&Math.min(screen.width,screen.height)<440;
 let resIdx=SMALL_PHONE?2:0, IW=320, IH=180;
-let cv,hctx,hud,hctx2,img,F32,zbuf,coneF,coneD,rayX0,rayY0,rayDX,rayDY;
+let cv,hctx,hud,hctx2,off,offctx,img,F32,zbuf,coneF,coneD,rayX0,rayY0,rayDX,rayDY;
 let fpsEma=60, adaptT=0, goodT=0, fpsDbg=location.search.indexOf('fps')>=0;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
 const dist2=(ax,ay,bx,by)=>{const dx=ax-bx,dy=ay-by;return Math.sqrt(dx*dx+dy*dy);};
 function setRes(i){
   resIdx=clamp(i,0,3); const r=RES_LEVELS[resIdx]; IW=r[0]; IH=r[1];
-  cv.width=IW; cv.height=IH;
-  img=hctx.createImageData(IW,IH);
+  if(!off){ off=document.createElement('canvas'); offctx=off.getContext('2d',{alpha:false}); }
+  off.width=IW; off.height=IH;
+  img=offctx.createImageData(IW,IH);
   F32=new Uint32Array(img.data.buffer);
   zbuf=new Float32Array(IW);
   coneF=new Float32Array(IW); coneD=new Float32Array(IW);
@@ -96,6 +97,8 @@ function resizeAll(){
   cv.style.width=dw+'px'; cv.style.height=dh+'px';
   hud.style.width=dw+'px'; hud.style.height=dh+'px';
   const cap=Math.min(devicePixelRatio||1,1.5);
+  cv.width=Math.round(dw*cap); cv.height=Math.round(dh*cap);
+  if(hctx) hctx.imageSmoothingEnabled=false;
   hud.width=Math.round(dw*cap); hud.height=Math.round(dh*cap);
   if(location.search.indexOf('irauto')>=0){ cv.style.imageRendering='auto'; hud.style.imageRendering='auto'; }
   if(hctx2) hctx2.imageSmoothingEnabled=false;
