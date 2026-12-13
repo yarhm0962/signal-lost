@@ -944,11 +944,11 @@ function render(){
     const dy=y-centerY;
     const rowOff=y*IW;
     const isFloor=dy>0;
-    if(dy===0){ for(let x=0;x<IW;x++){ if(!(x>=wallBotF[x]||x<=wallTopF[x])) F32[rowOff+x]=0; } continue; }
+    if(dy===0) continue;
     const rowDist=(0.5*IH)/Math.abs(dy);
     const fg=fogK(rowDist)*16;
     if(amb*fg+beamBase*atten(rowDist)*fg<0.05){ 
-      for(let x=0;x<IW;x++){ if(isFloor){ if(y<wallBotF[x]) F32[rowOff+x]=0; } else { if(y>wallTopF[x]) F32[rowOff+x]=0; } }
+      for(let x=0;x<IW;x++){ if(isFloor){ if(y<=wallBotF[x]) F32[rowOff+x]=0; } else { if(y>=wallTopF[x]) F32[rowOff+x]=0; } }
       continue; 
     }
     const base=amb*fg;
@@ -956,7 +956,7 @@ function render(){
     let fx=P.x+rowDist*leftX, fy=P.y+rowDist*leftY;
     const sx=rowDist*stepBX, sy=rowDist*stepBY;
     for(let x=0;x<IW;x++,fx+=sx,fy+=sy){
-      if(isFloor){ if(y>=wallBotF[x]) continue; } else { if(y<=wallTopF[x]) continue; }
+      if(isFloor){ if(y<=wallBotF[x]) continue; } else { if(y>=wallTopF[x]) continue; }
       const cxi=fx|0, cyi=fy|0;
       if(cxi<0||cyi<0||cxi>=MW||cyi>=MH){ F32[rowOff+x]=0; continue; }
       let l=(base+beamK*coneF[x])|0; if(l<0)l=0; else if(l>15)l=15;
