@@ -1308,7 +1308,6 @@ function boot(){
   setupInput();
   resetGame();
   if(location.search.indexOf('autostart')>=0){ GAME.state='play'; GAME.introT=0; }
-  GAME.state='menu';
   requestAnimationFrame(loop);
 }
 boot();
