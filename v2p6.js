@@ -94,6 +94,7 @@ function drawHUD(){
   const g=hctx2, W=hud.width, H=hud.height;
   const u=W/1280;
   g.setTransform(1,0,0,1,0,0);
+  g.clearRect(0,0,W,H);
   g.imageSmoothingEnabled=false;
   // danger vignette
   const vg=clamp(0.22+GAME.prox*0.6+(GAME.state==='dead'?0.8:0),0,1);
@@ -242,9 +243,7 @@ function loop(ts){
     else if(fpsEma>52){ highT+=2.5; if(highT>7&&resIdx>0){ setRes(resIdx-1); highT=0; } }
     else highT=0;
   }
-  if(fpsDbg&&((GAME.t*2)|0)!==loop._lt){ loop._lt=(GAME.t*2)|0;
-    const dg=window._dbg||{}; const dw=window._dbgW||{};
-    document.title='SL '+fpsEma.toFixed(0)+'fps r'+resIdx+' px'+(dg.px||0).toFixed(1)+' py'+(dg.py||0).toFixed(1)+' ex'+(dg.ex||0).toFixed(1)+' p'+(dg.prox||0).toFixed(2)+' t'+dw.type+' l'+dw.lvl+' f'+(window._rF||0)+(window._badD?'!BAD':''); }
+  if(fpsDbg&&((GAME.t*2)|0)!==loop._lt){ loop._lt=(GAME.t*2)|0; document.title='SIGNAL LOST '+fpsEma.toFixed(0)+'fps r'+resIdx; }
   const st=GAME.state;
   if(st==='play'){
     GAME.runT+=dt; GAME.introT+=dt;
