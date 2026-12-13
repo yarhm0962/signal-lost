@@ -68,7 +68,6 @@ function buildSprites(){
   for(const f of FUSES) if(!f.taken) spriteList[spriteCount++]={sp:SPX.fuse,x:f.x,y:f.y,hf:0.34,em:7,bob:true};
   for(const b of BREAKERS) spriteList[spriteCount++]={sp:b.done?SPX.brkOn:SPX.brkOff,x:b.sx,y:b.sy,hf:0.78,em:b.done?3:2};
 }
-const DBG=(typeof location!=='undefined'&&location.search.match(/dbg=(\w+)/)||[])[1]||'';
 function render(){
   const dirX=Math.cos(P.yaw), dirY=Math.sin(P.yaw);
   const planeX=-dirY*0.66, planeY=dirX*0.66;
@@ -123,7 +122,6 @@ function render(){
   const stepBX=2*planeX/IW, stepBY=2*planeY/IW;
   const wOffU=(GAME.t*3.1)|0, wOffV=(GAME.t*1.9)|0;
   for(let y=0;y<IH;y++){
-    if(DBG==='nofloor'&&y!==((centerY|0))){ for(let x=0;x<IW;x++){ if(y<=wallBotF[x]||y>=wallTopF[x]) F32[y*IW+x]=0; } continue; }
     const dy=y-centerY;
     const rowOff=y*IW;
     const isFloor=dy>0;
@@ -153,7 +151,6 @@ function render(){
     }
   }
   // ---- sprites ----
-  if(DBG!=='nospr'){
   buildSprites();
   const invDet=1/(planeX*dirY-dirX*planeY);
   for(let s=0;s<spriteCount;s++){
@@ -190,7 +187,6 @@ function render(){
         F32[y*IW+x]=(255<<24)|(bb<<16)|(g<<8)|r;
       }
     }
-  }
   }
   offctx.putImageData(img,0,0);
   hctx.imageSmoothingEnabled=false;

@@ -62,9 +62,11 @@ function setupInput(){
     if(!locked&&GAME.state==='play') pauseGame();
   });
   document.addEventListener('mousemove',e=>{
-    if(!locked||GAME.state!=='play') return;
-    P.yaw+=e.movementX*mouseSens;
-    P.pitch=clamp(P.pitch-e.movementY*mouseSens*90,-0.42,0.42);
+    if(GAME.state!=='play') return;
+    const dx=e.movementX||0, dy=e.movementY||0;
+    if(!locked&&!dx&&!dy) return;
+    P.yaw+=dx*mouseSens;
+    P.pitch=clamp(P.pitch-dy*mouseSens*90,-0.42,0.42);
   });
   cv.addEventListener('mousedown',()=>{ if(GAME.state==='play'&&!locked) lockPointer(); });
   hud.addEventListener('mousedown',gameClick);
@@ -100,7 +102,6 @@ function resizeAll(){
   cv.width=Math.round(dw*cap); cv.height=Math.round(dh*cap);
   if(hctx) hctx.imageSmoothingEnabled=false;
   hud.width=Math.round(dw*cap); hud.height=Math.round(dh*cap);
-  if(location.search.indexOf('irauto')>=0){ cv.style.imageRendering='auto'; hud.style.imageRendering='auto'; }
   if(hctx2) hctx2.imageSmoothingEnabled=false;
   vignette=null;
 }

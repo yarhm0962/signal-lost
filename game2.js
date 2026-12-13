@@ -62,9 +62,11 @@ function setupInput(){
     if(!locked&&GAME.state==='play') pauseGame();
   });
   document.addEventListener('mousemove',e=>{
-    if(!locked||GAME.state!=='play') return;
-    P.yaw+=e.movementX*mouseSens;
-    P.pitch=clamp(P.pitch-e.movementY*mouseSens*90,-0.42,0.42);
+    if(GAME.state!=='play') return;
+    const dx=e.movementX||0, dy=e.movementY||0;
+    if(!locked&&!dx&&!dy) return;
+    P.yaw+=dx*mouseSens;
+    P.pitch=clamp(P.pitch-dy*mouseSens*90,-0.42,0.42);
   });
   cv.addEventListener('mousedown',()=>{ if(GAME.state==='play'&&!locked) lockPointer(); });
   hud.addEventListener('mousedown',gameClick);
@@ -100,7 +102,6 @@ function resizeAll(){
   cv.width=Math.round(dw*cap); cv.height=Math.round(dh*cap);
   if(hctx) hctx.imageSmoothingEnabled=false;
   hud.width=Math.round(dw*cap); hud.height=Math.round(dh*cap);
-  if(location.search.indexOf('irauto')>=0){ cv.style.imageRendering='auto'; hud.style.imageRendering='auto'; }
   if(hctx2) hctx2.imageSmoothingEnabled=false;
   vignette=null;
 }
@@ -873,7 +874,6 @@ function buildSprites(){
   for(const f of FUSES) if(!f.taken) spriteList[spriteCount++]={sp:SPX.fuse,x:f.x,y:f.y,hf:0.34,em:7,bob:true};
   for(const b of BREAKERS) spriteList[spriteCount++]={sp:b.done?SPX.brkOn:SPX.brkOff,x:b.sx,y:b.sy,hf:0.78,em:b.done?3:2};
 }
-const DBG=(typeof location!=='undefined'&&location.search.match(/dbg=(\w+)/)||[])[1]||'';
 function render(){
   const dirX=Math.cos(P.yaw), dirY=Math.sin(P.yaw);
   const planeX=-dirY*0.66, planeY=dirX*0.66;
@@ -928,7 +928,6 @@ function render(){
   const stepBX=2*planeX/IW, stepBY=2*planeY/IW;
   const wOffU=(GAME.t*3.1)|0, wOffV=(GAME.t*1.9)|0;
   for(let y=0;y<IH;y++){
-    if(DBG==='nofloor'&&y!==((centerY|0))){ for(let x=0;x<IW;x++){ if(y<=wallBotF[x]||y>=wallTopF[x]) F32[y*IW+x]=0; } continue; }
     const dy=y-centerY;
     const rowOff=y*IW;
     const isFloor=dy>0;
@@ -958,7 +957,6 @@ function render(){
     }
   }
   // ---- sprites ----
-  if(DBG!=='nospr'){
   buildSprites();
   const invDet=1/(planeX*dirY-dirX*planeY);
   for(let s=0;s<spriteCount;s++){
@@ -995,7 +993,6 @@ function render(){
         F32[y*IW+x]=(255<<24)|(bb<<16)|(g<<8)|r;
       }
     }
-  }
   }
   offctx.putImageData(img,0,0);
   hctx.imageSmoothingEnabled=false;
@@ -1094,6 +1091,14 @@ function updateDread(dt){
   } else cv.style.transform='';
 }
 /* ============================== HUD DRAW ============================== */
+let fxC=null;
+function buildFx(){
+  if(!fxC) fxC=[0,0,0].map(function(){return document.createElement('canvas');});
+  const W=hud.width, H=hud.height;
+  for(let k=0;k<3;k++){ const c=fxC[k]; if(c.width!==W||c.height!==H){ c.width=W; c.height=H; }
+    const x=c.getContext('2d'); x.clearRect(0,0,W,H); x.imageSmoothingEnabled=false;
+    x.drawImage(grainC[k],0,0,W,H); x.fillStyle=scanPat; x.fillRect(0,0,W,H); }
+}
 function drawHUD(){
   const g=hctx2, W=hud.width, H=hud.height;
   const u=W/1280;
@@ -1102,7 +1107,7 @@ function drawHUD(){
   g.imageSmoothingEnabled=false;
   // danger vignette
   const vg=clamp(0.22+GAME.prox*0.6+(GAME.state==='dead'?0.8:0),0,1);
-  if(DBG!=='novig'&&DBG!=='nohud'){ if(!vignette){
+  { if(!vignette){
     vignette=g.createRadialGradient(W/2,H/2,H*0.32,W/2,H/2,H*0.78);
     vignette.addColorStop(0,'rgba(0,0,0,0)'); vignette.addColorStop(1,'rgba(0,0,0,1)');
   }
@@ -1110,10 +1115,9 @@ function drawHUD(){
   // grain
   const ga=clamp(GAME.state==='menu'?0.13:0.05+GAME.prox*0.12+(P.light?0:0.04),0,1);
   g.globalAlpha=ga;
-  if(DBG!=='nograin'&&DBG!=='nohud') g.drawImage(grainC[(GAME.t*13|0)%3],0,0,W,H);
+  if(!fxC||fxC[0].width!==W||fxC[0].height!==H) buildFx();
+  g.drawImage(fxC[(GAME.t*13|0)%3],0,0,W,H);
   g.globalAlpha=1;
-  // scanlines
-  if(DBG!=='noscan'&&DBG!=='nohud') { g.fillStyle=scanPat; g.fillRect(0,0,W,H); }
   const st=GAME.state;
   if(st==='menu'){ drawMenu(g,W,H,u); return; }
   if(st==='pause'){ drawCenter(g,W,H,'PAUSED','click to resume   R restart   sens '+mouseSens.toFixed(4),u); return; }
@@ -1248,7 +1252,6 @@ function loop(ts){
     else highT=0;
   }
   if(fpsDbg&&location.search.indexOf('hud')<0&&((GAME.t*2)|0)!==loop._lt){ loop._lt=(GAME.t*2)|0; document.title='SIGNAL LOST '+fpsEma.toFixed(0)+'fps r'+resIdx; }
-  if(DBG==='freeze'&&GAME.state==='play'&&(GAME._fc=(GAME._fc||0)+1)>2) GAME.state='__frozen';
   const st=GAME.state;
   if(st==='play'){
     GAME.runT+=dt; GAME.introT+=dt;
@@ -1267,30 +1270,7 @@ function loop(ts){
   } else if(st==='menu'){
     GAME.menuT+=dt;
   }
-  if(DBG!=='nohud') drawHUD();
-    if(DBG==='copy'){ hctx2.imageSmoothingEnabled=false; hctx2.clearRect(0,0,hud.width,hud.height); hctx2.drawImage(cv,0,0,hud.width,hud.height); }
-  if(fpsDbg&&location.search.indexOf('hud')>=0){
-    GAME._hp=(GAME._hp||0)+1;
-    if(GAME._hp%18===0){
-      try{
-        const W=hud.width,H=hud.height;
-        const d=hctx2.getImageData(0,0,W,H).data;
-        let hr='';
-        const HR=[330,360,390,547,568,590,655,676]; for(let k=0;k<HR.length;k++){ const yy=HR[k]; let mx=0,sg=0,n=0; for(let xx=0;xx<W;xx+=6){ const i=(yy*W+xx)*4; const l=(d[i]+d[i+1]+d[i+2])/3; if(l>mx)mx=l; sg+=l; n++; } hr+=yy+':'+(mx|0)+'/'+((sg/n)|0)+' '; }
-        const cd=offctx.getImageData(0,0,IW,IH).data; let top2=[];
-        for(let yy=0;yy<IH;yy++){ let mx=0; for(let xx=0;xx<IW;xx+=2){ const i=(yy*IW+xx)*4; const l=(cd[i]+cd[i+1]+cd[i+2])/3; if(l>mx)mx=l; } top2.push([mx,yy]); }
-        top2.sort(function(a,b){return b[0]-a[0];}); let gr='';
-        for(let k=0;k<5;k++) gr+=(top2[k][0]|0)+'@'+top2[k][1]+' ';
-        const dd=hctx.getImageData(0,0,cv.width,cv.height).data; let top=[];
-        for(let yy=0;yy<cv.height;yy+=2){ let mx=0; for(let xx=0;xx<cv.width;xx+=4){ const i=(yy*cv.width+xx)*4; const l=(dd[i]+dd[i+1]+dd[i+2])/3; if(l>mx)mx=l; } top.push([mx,yy]); }
-        top.sort(function(a,b){return b[0]-a[0];}); let dr='';
-        for(let k=0;k<5;k++) dr+=(top[k][0]|0)+'@'+top[k][1]+' ';
-        const cs=getComputedStyle(cv),cs2=getComputedStyle(hud);
-        const rc=cv.getBoundingClientRect(),rh=hud.getBoundingClientRect();
-        document.title='HUD['+hr+']DISP['+dr+']CV['+gr+']gcss'+cs.width+'x'+cs.height+'|ir'+cs.imageRendering+'|hcss'+cs2.width+'x'+cs2.height+'|dpr'+(window.devicePixelRatio||1)+'|rect'+Math.round(rc.width)+'x'+Math.round(rc.height)+'@'+Math.round(rc.top)+'|hr'+Math.round(rh.width)+'x'+Math.round(rh.height)+'@'+Math.round(rh.top);
-      }catch(e){ document.title='HPERR '+String(e).slice(0,60); }
-    }
-  }
+  drawHUD();
 }
 /* ============================== BOOT ============================== */
 let errShown=false;
@@ -1307,7 +1287,6 @@ function boot(){
   resizeAll(); makeScan();
   setupInput();
   resetGame();
-  if(location.search.indexOf('autostart')>=0){ GAME.state='play'; GAME.introT=0; }
   requestAnimationFrame(loop);
 }
 boot();
