@@ -1295,11 +1295,14 @@ function loop(ts){
         const d=hctx2.getImageData(0,0,W,H).data;
         let hr='';
         const HR=[330,360,390,547,568,590,655,676]; for(let k=0;k<HR.length;k++){ const yy=HR[k]; let mx=0,sg=0,n=0; for(let xx=0;xx<W;xx+=6){ const i=(yy*W+xx)*4; const l=(d[i]+d[i+1]+d[i+2])/3; if(l>mx)mx=l; sg+=l; n++; } hr+=yy+':'+(mx|0)+'/'+((sg/n)|0)+' '; }
-        const cd=offctx.getImageData(0,0,IW,IH).data;
-        let gr='';
-        for(let yy=0;yy<IH;yy+=10){ let mx=0,mxx=0; for(let xx=0;xx<IW;xx++){ const i=(yy*IW+xx)*4; const l=(cd[i]+cd[i+1]+cd[i+2])/3; if(l>mx){mx=l;mxx=xx;} } gr+=yy+':'+(mx|0)+'@'+mxx+' '; }
-        const dd=hctx.getImageData(0,0,cv.width,cv.height).data; let dr='';
-        const DR=[330,360,390,547,568,590,655,676]; for(let k=0;k<DR.length;k++){ const yy=DR[k]; let mx=0; for(let xx=0;xx<cv.width;xx+=6){ const i=(yy*cv.width+xx)*4; const l=(dd[i]+dd[i+1]+dd[i+2])/3; if(l>mx)mx=l; } dr+=yy+':'+(mx|0)+' '; }
+        const cd=offctx.getImageData(0,0,IW,IH).data; let top2=[];
+        for(let yy=0;yy<IH;yy++){ let mx=0; for(let xx=0;xx<IW;xx+=2){ const i=(yy*IW+xx)*4; const l=(cd[i]+cd[i+1]+cd[i+2])/3; if(l>mx)mx=l; } top2.push([mx,yy]); }
+        top2.sort(function(a,b){return b[0]-a[0];}); let gr='';
+        for(let k=0;k<5;k++) gr+=(top2[k][0]|0)+'@'+top2[k][1]+' ';
+        const dd=hctx.getImageData(0,0,cv.width,cv.height).data; let top=[];
+        for(let yy=0;yy<cv.height;yy+=2){ let mx=0; for(let xx=0;xx<cv.width;xx+=4){ const i=(yy*cv.width+xx)*4; const l=(dd[i]+dd[i+1]+dd[i+2])/3; if(l>mx)mx=l; } top.push([mx,yy]); }
+        top.sort(function(a,b){return b[0]-a[0];}); let dr='';
+        for(let k=0;k<5;k++) dr+=(top[k][0]|0)+'@'+top[k][1]+' ';
         const cs=getComputedStyle(cv),cs2=getComputedStyle(hud);
         const rc=cv.getBoundingClientRect(),rh=hud.getBoundingClientRect();
         document.title='HUD['+hr+']DISP['+dr+']CV['+gr+']gcss'+cs.width+'x'+cs.height+'|ir'+cs.imageRendering+'|hcss'+cs2.width+'x'+cs2.height+'|dpr'+(window.devicePixelRatio||1)+'|rect'+Math.round(rc.width)+'x'+Math.round(rc.height)+'@'+Math.round(rc.top)+'|hr'+Math.round(rh.width)+'x'+Math.round(rh.height)+'@'+Math.round(rh.top);
