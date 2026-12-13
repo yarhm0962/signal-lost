@@ -1114,18 +1114,18 @@ function drawHUD(){
   g.imageSmoothingEnabled=false;
   // danger vignette
   const vg=clamp(0.22+GAME.prox*0.6+(GAME.state==='dead'?0.8:0),0,1);
-  if(!vignette){
+  if(DBG!=='novig'&&DBG!=='nohud'){ if(!vignette){
     vignette=g.createRadialGradient(W/2,H/2,H*0.32,W/2,H/2,H*0.78);
     vignette.addColorStop(0,'rgba(0,0,0,0)'); vignette.addColorStop(1,'rgba(0,0,0,1)');
   }
-  g.globalAlpha=vg; g.fillStyle=vignette; g.fillRect(0,0,W,H); g.globalAlpha=1;
+  g.globalAlpha=vg; g.fillStyle=vignette; g.fillRect(0,0,W,H); g.globalAlpha=1; }
   // grain
   const ga=clamp(GAME.state==='menu'?0.13:0.05+GAME.prox*0.12+(P.light?0:0.04),0,1);
   g.globalAlpha=ga;
-  g.drawImage(grainC[(GAME.t*13|0)%3],0,0,W,H);
+  if(DBG!=='nograin'&&DBG!=='nohud') g.drawImage(grainC[(GAME.t*13|0)%3],0,0,W,H);
   g.globalAlpha=1;
   // scanlines
-  g.fillStyle=scanPat; g.fillRect(0,0,W,H);
+  if(DBG!=='noscan'&&DBG!=='nohud') { g.fillStyle=scanPat; g.fillRect(0,0,W,H); }
   const st=GAME.state;
   if(st==='menu'){ drawMenu(g,W,H,u); return; }
   if(st==='pause'){ drawCenter(g,W,H,'PAUSED','click to resume   R restart   sens '+mouseSens.toFixed(4),u); return; }
@@ -1278,7 +1278,7 @@ function loop(ts){
   } else if(st==='menu'){
     GAME.menuT+=dt;
   }
-  drawHUD();
+  if(DBG!=='nohud') drawHUD();
   if(fpsDbg&&location.search.indexOf('hud')>=0){
     GAME._hp=(GAME._hp||0)+1;
     if(GAME._hp%18===0){
