@@ -60,7 +60,7 @@ function genBrk(on){
   for(let x=14;x<34;x++){ d[44*w+x]=C(70,66,40); d[45*w+x]=C(70,66,40); d[46*w+x]=C(60,56,36); }
   return {w:w,h:h,d:d};
 }
-function atten(d){ const a=1-d/9.5; return a<=0?0:Math.pow(a,1.6); }
+function atten(d){ const a=1-d/10; return a<=0?0:Math.pow(a,1.1); }
 const spriteList=new Array(16); let spriteCount=0;
 function buildSprites(){
   spriteCount=0;
@@ -74,8 +74,8 @@ function render(){
   const bobY=Math.sin(P.bob)*IH*0.012*(P.crouch?0.5:1);
   const centerY=(IH*0.5+P.pitch*IH*0.85+bobY)|0;
   const amb=GAME.powered?0.09:0.062;
-  const beamBase=P.light?0.95*P.lightI:0;
-  const fogK=d=>{ const f=1.22-d/10.5; return f<=0?0:Math.pow(f,1.4); };
+  const beamBase=P.light?1.45*P.lightI:0;
+  const fogK=d=>{ const f=Math.min(1,1.22-d/10.5); return f<=0?0:Math.pow(f,1.4); };
   // ---- walls first (records spans for floor masking) ----
   for(let x=0;x<IW;x++){
     const rdx=dirX+planeX*rayDX[x], rdy=dirY+planeY*rayDX[x];

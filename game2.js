@@ -205,7 +205,7 @@ function rustPatch(t,cx,cy,r,s){ for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){ i
 function buildShades(base){
   const out=new Uint32Array(TL*TS*TS);
   for(let l=0;l<TL;l++){
-    const k=Math.pow((l+1)/TL,1.32);
+    const k=Math.pow((l+1)/TL,0.92);
     const off=l<<12;
     for(let i=0;i<TS*TS;i++){
       const c=base[i]; const r=(c&255)*k, g=((c>>8)&255)*k, b=((c>>16)&255)*k;
@@ -219,12 +219,12 @@ let texCount=0;
 function regTex(arr){ TXW[texCount]=arr; SH[texCount]=buildShades(arr); return texCount++; }
 function genTextures(){
   // 0 concrete wall
-  let t=texNew(); fillNoise(t,48,13,6);
+  let t=texNew(); fillNoise(t,94,17,6);
   for(let i=0;i<5;i++) crack(t,(h2(i,7)*64)|0,(h2(i,3)*40)|0,30+(h2(i,9)*20|0),1);
   for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){ const s=gb(x,y,10); if(s>0.72){ const i=(y<<6)+x; const b=t[i]&255; px(t,x,y,b-8,b-6,b-4); } if(y>50){ const i=(y<<6)+x; const b=t[i]&255; px(t,x,y,b*0.8,b*0.82,b*0.78);} }
   regTex(t);
   // 1 metal panels
-  t=texNew(); fillNoise(t,52,9,5);
+  t=texNew(); fillNoise(t,98,12,5);
   for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){
     if(x%16===0||y%16===0) px(t,x,y,26,27,29);
     if((x%16===8)&&(y%16===8)) px(t,x,y,88,90,94);
@@ -249,18 +249,18 @@ function genTextures(){
   for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){
     const tv=(h2((x/16)|0,(y/16)|0)-0.5)*18;
     const n=h2(x,y)*0.5+gb(x,y,7)*0.5;
-    let v=86+tv+(n-0.5)*14;
+    let v=112+tv+(n-0.5)*14;
     if(x%16===0||y%16===0) v=30;
     px(t,x,y,v,v,v-2);
   }
   for(let i=0;i<6;i++){ const cx=(h2(i,4)*64)|0, cy=(h2(i,5)*64)|0; for(let r=0;r<14;r++)for(let dx=-3;dx<=3;dx++){ const v=(h2(cx+dx,cy+r)-0.3)*30; if(v>0) px(t,cx+dx,cy+r,70-v,72-v,66-v); } }
   regTex(t);
   // 4 concrete + pipes
-  t=texNew(); fillNoise(t,44,11,6);
+  t=texNew(); fillNoise(t,88,13,6);
   for(const py of [[14,22],[40,46]]){
     for(let y=py[0];y<=py[1];y++)for(let x=0;x<TS;x++){
       const d=Math.abs(y-(py[0]+py[1])/2)/((py[1]-py[0])/2);
-      let v=64-d*34+(h2(x,y)-0.5)*8;
+      let v=98-d*40+(h2(x,y)-0.5)*8;
       if(x%16<2) v+=14;
       px(t,x,y,v*0.95,v*0.9,v*0.88);
     }
@@ -269,7 +269,7 @@ function genTextures(){
   crack(t,20,4,20,1);
   regTex(t);
   // 5 hazard stripes
-  t=texNew(); fillNoise(t,50,9,5);
+  t=texNew(); fillNoise(t,94,11,5);
   for(let y=24;y<40;y++)for(let x=0;x<TS;x++){
     const s=(((x+y)>>3)&1)===0;
     const wear=h2(x,y);
@@ -281,7 +281,7 @@ function genTextures(){
   rustPatch(t,8,50,6,0.6);
   regTex(t);
   // 6 door
-  t=texNew(); fillNoise(t,56,8,5);
+  t=texNew(); fillNoise(t,94,10,5);
   for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){
     if(x<4||x>59||y<2||y>61) px(t,x,y,30,30,33);
     else if(x<8||x>55||y<5||y>58) px(t,x,y,38,38,42);
@@ -295,7 +295,7 @@ function genTextures(){
   t=texNew();
   for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){
     const brush=(h2(x*7,y)-0.5)*10;
-    let v=62+brush;
+    let v=96+brush;
     if(x===31||x===32) v=22;
     if(x<4||x>59) v=30;
     px(t,x,y,v,v,v+3);
@@ -316,7 +316,7 @@ function genTextures(){
   for(let y=40;y<64;y++)for(let x=10;x<54;x++){ const v=90-(y-40); if(v>0) px(t,x,y,v*0.85,v*0.95,v); }
   regTex(t);
   // 9 floor concrete
-  t=texNew(); fillNoise(t,38,10,5);
+  t=texNew(); fillNoise(t,86,12,5);
   for(let i=0;i<6;i++) crack(t,(h2(i,11)*64)|0,(h2(i,12)*64)|0,26,1);
   for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){ const s=gb(x,y,12); if(s>0.7){ const i=(y<<6)+x; const b=t[i]&255; px(t,x,y,b-7,b-7,b-6);} }
   regTex(t);
@@ -324,8 +324,8 @@ function genTextures(){
   t=texNew();
   for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){
     const w=Math.sin(x*0.55+y*0.32)+Math.sin(y*0.9-x*0.2)*0.6+ (h2(x,y)-0.5)*1.2;
-    let r=13+w*4, g=26+w*7, b=30+w*8;
-    if(w>1.15){ r=44; g=66; b=70; }
+    let r=22+w*5, g=40+w*9, b=48+w*10;
+    if(w>1.15){ r=66; g=96; b=106; }
     px(t,x,y,clamp(r,0,255),clamp(g,0,255),clamp(b,0,255));
   }
   regTex(t);
@@ -334,7 +334,7 @@ function genTextures(){
   for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){
     const hx=x%8, hy=y%8;
     if(hx<5&&hy<5) px(t,x,y,3,4,5);
-    else { let v=58+(h2(x,y)-0.5)*10; if(hx===5||hy===5) v=84; px(t,x,y,v,v,v+2); }
+    else { let v=92+(h2(x,y)-0.5)*10; if(hx===5||hy===5) v=128; px(t,x,y,v,v,v+2); }
   }
   regTex(t);
   // 12 ceiling concrete (dark)
@@ -861,7 +861,7 @@ function genBrk(on){
   for(let x=14;x<34;x++){ d[44*w+x]=C(70,66,40); d[45*w+x]=C(70,66,40); d[46*w+x]=C(60,56,36); }
   return {w:w,h:h,d:d};
 }
-function atten(d){ const a=1-d/9.5; return a<=0?0:Math.pow(a,1.6); }
+function atten(d){ const a=1-d/10; return a<=0?0:Math.pow(a,1.1); }
 const spriteList=new Array(16); let spriteCount=0;
 function buildSprites(){
   spriteCount=0;
@@ -875,8 +875,8 @@ function render(){
   const bobY=Math.sin(P.bob)*IH*0.012*(P.crouch?0.5:1);
   const centerY=(IH*0.5+P.pitch*IH*0.85+bobY)|0;
   const amb=GAME.powered?0.09:0.062;
-  const beamBase=P.light?0.95*P.lightI:0;
-  const fogK=d=>{ const f=1.22-d/10.5; return f<=0?0:Math.pow(f,1.4); };
+  const beamBase=P.light?1.45*P.lightI:0;
+  const fogK=d=>{ const f=Math.min(1,1.22-d/10.5); return f<=0?0:Math.pow(f,1.4); };
   // ---- walls first (records spans for floor masking) ----
   for(let x=0;x<IW;x++){
     const rdx=dirX+planeX*rayDX[x], rdy=dirY+planeY*rayDX[x];
