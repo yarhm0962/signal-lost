@@ -263,6 +263,23 @@ function loop(ts){
     GAME.menuT+=dt;
   }
   drawHUD();
+  if(fpsDbg&&location.search.indexOf('hud')>=0){
+    GAME._hp=(GAME._hp||0)+1;
+    if(GAME._hp%18===0){
+      try{
+        const W=hud.width,H=hud.height;
+        const d=hctx2.getImageData(0,0,W,H).data;
+        let hr='';
+        for(let k=0;k<7;k++){ const yy=Math.floor(H*(0.76+k*0.03)); let mx=0,sg=0,n=0; for(let xx=0;xx<W;xx+=6){ const i=(yy*W+xx)*4; const l=(d[i]+d[i+1]+d[i+2])/3; if(l>mx)mx=l; sg+=l; n++; } hr+=yy+':'+(mx|0)+'/'+((sg/n)|0)+' '; }
+        const cd=hctx.getImageData(0,0,IW,IH).data;
+        let gr='';
+        for(let yy=138;yy<IH;yy+=6){ let mx=0; for(let xx=0;xx<IW;xx++){ const i=(yy*IW+xx)*4; const l=(cd[i]+cd[i+1]+cd[i+2])/3; if(l>mx)mx=l; } gr+=yy+':'+(mx|0)+' '; }
+        const cs=getComputedStyle(cv),cs2=getComputedStyle(hud);
+        const rc=cv.getBoundingClientRect(),rh=hud.getBoundingClientRect();
+        document.title='HUD['+hr+']CV['+gr+']gcss'+cs.width+'x'+cs.height+'|ir'+cs.imageRendering+'|hcss'+cs2.width+'x'+cs2.height+'|dpr'+(window.devicePixelRatio||1)+'|rect'+Math.round(rc.width)+'x'+Math.round(rc.height)+'@'+Math.round(rc.top)+'|hr'+Math.round(rh.width)+'x'+Math.round(rh.height)+'@'+Math.round(rh.top);
+      }catch(e){ document.title='HPERR '+String(e).slice(0,60); }
+    }
+  }
 }
 /* ============================== BOOT ============================== */
 let errShown=false;
