@@ -97,6 +97,7 @@ function resizeAll(){
   hud.style.width=dw+'px'; hud.style.height=dh+'px';
   const cap=Math.min(devicePixelRatio||1,1.5);
   hud.width=Math.round(dw*cap); hud.height=Math.round(dh*cap);
+  if(location.search.indexOf('irauto')>=0){ cv.style.imageRendering='auto'; hud.style.imageRendering='auto'; }
   if(hctx2) hctx2.imageSmoothingEnabled=false;
   vignette=null;
 }

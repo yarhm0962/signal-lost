@@ -244,6 +244,7 @@ function loop(ts){
     else highT=0;
   }
   if(fpsDbg&&((GAME.t*2)|0)!==loop._lt){ loop._lt=(GAME.t*2)|0; document.title='SIGNAL LOST '+fpsEma.toFixed(0)+'fps r'+resIdx; }
+  if(DBG==='freeze'&&GAME.state==='play'&&(GAME._fc=(GAME._fc||0)+1)>2) GAME.state='__frozen';
   const st=GAME.state;
   if(st==='play'){
     GAME.runT+=dt; GAME.introT+=dt;
